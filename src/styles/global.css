@@ -986,6 +986,137 @@ h1 em { color: var(--muted); font-weight: 400; }
   margin: 2rem 0;
 }
 
+/* --- Leituras (Livros em andamento e concluídos) --- */
+.books-section {
+  padding: 2.4rem 0 1.6rem;
+  border-top: 1px solid var(--line);
+}
+.books-section:last-of-type {
+  padding-bottom: 5rem;
+}
+.books-count {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.book-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.book-row {
+  padding: 1.5rem .7rem;
+  border-bottom: 1px solid var(--line);
+}
+.book-list > .book-row:last-child {
+  border-bottom: 0;
+}
+.book-meta {
+  margin: 0 0 .35rem;
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.book-header h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+}
+.book-author {
+  margin: .22rem 0 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.02rem;
+}
+.book-note {
+  margin: .85rem 0 0;
+  max-width: 44rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.68;
+}
+.book-thoughts.prose {
+  margin-top: 1rem;
+  padding: .15rem 0 .15rem 1.15rem;
+  border-left: 2px solid var(--line);
+  font-size: 1.06rem;
+  line-height: 1.75;
+  max-width: 44rem;
+}
+.book-thoughts.prose > :first-child {
+  margin-top: 0;
+}
+.book-thoughts.prose > :last-child {
+  margin-bottom: 0;
+}
+.book-thoughts.prose p,
+.book-thoughts.prose ul,
+.book-thoughts.prose ol {
+  margin-bottom: .95em;
+}
+.book-thoughts.prose blockquote {
+  margin: 1.2rem 0;
+}
+
+.home-reading {
+  margin: 2.2rem 0 0;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--line);
+}
+.home-reading-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-reading-item {
+  border-bottom: 1px solid var(--line);
+}
+.home-reading-list > .home-reading-item:last-child {
+  border-bottom: 0;
+}
+.home-reading-item a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .95rem .4rem;
+  text-decoration: none;
+}
+.home-reading-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .75rem;
+}
+.home-reading-item h3 {
+  margin: 0;
+  font-size: 1.22rem;
+  transition: color .15s ease;
+}
+.home-reading-item a:hover h3 {
+  color: var(--accent);
+}
+.home-reading-author {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: .96rem;
+}
+.home-reading-date {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .book-row { padding: 1.15rem .35rem; }
+  .home-reading-item a { flex-direction: column; align-items: start; gap: .3rem; }
+}
+
 @media print {
   :root, :root[data-theme="dark"], :root[data-theme="light"] {
     color-scheme: light;

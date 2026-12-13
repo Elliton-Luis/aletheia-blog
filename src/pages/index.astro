@@ -4,9 +4,11 @@ import ArticleList from '../components/ArticleList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { newestFirst, pinnedArticles } from '../utils/articles';
+import { formatBookDate, splitBooksByStatus } from '../utils/books';
 
 const articles = newestFirst(await getCollection('articles'));
 const pinned = pinnedArticles(articles);
+const { reading } = splitBooksByStatus(await getCollection('books'));
 ---
 
 <BaseLayout title="Um espaço para pensar" description="Pensamentos, reflexões, estudos e descobertas reunidos em um caderno pessoal.">
@@ -23,6 +25,31 @@ const pinned = pinnedArticles(articles);
     </div>
     <ArticleList articles={articles.slice(0, 5)} />
   </section>
+
+  {reading.length > 0 && (
+    <section class="home-reading" aria-labelledby="lendo-agora">
+      <div class="section-heading">
+        <div><p class="eyebrow">Leituras</p><h2 id="lendo-agora">Lendo agora</h2></div>
+        <a class="text-link icon-link" href="/leituras/">Ver leituras <Icon name="arrow-right" /></a>
+      </div>
+      <ul class="home-reading-list">
+        {reading.map((book) => {
+          const started = formatBookDate(book.data.startedAt);
+          return (
+            <li class="home-reading-item">
+              <a href={`/leituras/#${book.id}`}>
+                <div class="home-reading-main">
+                  <h3>{book.data.title}</h3>
+                  <span class="home-reading-author">{book.data.author}</span>
+                </div>
+                {started && <span class="home-reading-date">desde {started}</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
 
   <aside class="home-note" aria-labelledby="consideracoes">
     <p class="eyebrow" id="consideracoes">Considerações</p>

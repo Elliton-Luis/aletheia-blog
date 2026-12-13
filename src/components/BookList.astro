@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import { formatBookDate, type Book } from '../utils/books';
+
+interface Props {
+  books: Book[];
+  emptyMessage: string;
+}
+
+const { books, emptyMessage } = Astro.props;
+
+const entries = await Promise.all(
+  books.map(async (book) => {
+    const hasBody = Boolean(book.body && book.body.trim().length > 0);
+    const { Content } = hasBody ? await render(book) : { Content: null };
+    const started = formatBookDate(book.data.startedAt);
+    const finished = formatBookDate(book.data.finishedAt);
+
+    let dateLabel = '';
+    if (book.data.status === 'lendo') {
+      dateLabel = started ? `Lendo desde ${started}` : 'Lendo agora';
+    } else if (finished && started) {
+      dateLabel = `${started} — ${finished}`;
+    } else if (finished) {
+      dateLabel = `Concluído em ${finished}`;
+    } else if (started) {
+      dateLabel = `Iniciado em ${started}`;
+    } else {
+      dateLabel = 'Concluído';
+    }
+
+    return { book, Content, hasBody, dateLabel };
+  })
+);
+---
+
+{entries.length > 0 ? (
+  <ol class="book-list">
+    {entries.map(({ book, Content, hasBody, dateLabel }) => (
+      <li class:list={['book-row', `book-status-${book.data.status}`]} id={book.id}>
+        <div class="book-header">
+          <p class="book-meta">{dateLabel}</p>
+          <h3>{book.data.title}</h3>
+          <p class="book-author">{book.data.author}</p>
+        </div>
+        {book.data.note && <p class="book-note">{book.data.note}</p>}
+        {hasBody && Content && (
+          <div class="book-thoughts prose">
+            <Content />
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+) : (
+  <p class="empty-note">{emptyMessage}</p>
+)}

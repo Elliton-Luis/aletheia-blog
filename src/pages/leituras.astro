@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookList from '../components/BookList.astro';
+import Icon from '../components/Icon.astro';
+import { splitBooksByStatus } from '../utils/books';
+
+const allBooks = await getCollection('books');
+const { reading, read } = splitBooksByStatus(allBooks);
+---
+
+<BaseLayout title="Leituras" description="Livros que estou lendo, os que já li e pensamentos soltos sobre o que fica.">
+  <header class="page-heading archive-heading">
+    <p class="eyebrow">Caderno de leituras</p>
+    <h1>Leituras</h1>
+    <p>Livros que estou lendo, os que já li e pensamentos soltos pelo caminho.</p>
+  </header>
+
+  <section class="books-section" aria-labelledby="lendo-agora">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow icon-link"><Icon name="book-open" />Em andamento</p>
+        <h2 id="lendo-agora">Lendo agora</h2>
+      </div>
+      <span class="books-count">{reading.length} {reading.length === 1 ? 'livro' : 'livros'}</span>
+    </div>
+    <BookList books={reading} emptyMessage="Nenhum livro em leitura no momento." />
+  </section>
+
+  <section class="books-section" aria-labelledby="ja-li">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow icon-link"><Icon name="book" />Arquivo pessoal</p>
+        <h2 id="ja-li">Já li</h2>
+      </div>
+      <span class="books-count">{read.length} {read.length === 1 ? 'livro' : 'livros'}</span>
+    </div>
+    <BookList books={read} emptyMessage="Ainda não há livros concluídos registrados por aqui." />
+  </section>
+</BaseLayout>
