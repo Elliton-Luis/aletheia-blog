@@ -42,7 +42,13 @@ const { reading } = splitBooksByStatus(await getCollection('books'));
                   <h3>{book.data.title}</h3>
                   <span class="home-reading-author">{book.data.author}</span>
                 </div>
-                {started && <span class="home-reading-date">desde {started}</span>}
+                {(started || book.data.progress) && (
+                  <span class="home-reading-date">
+                    {started ? `desde ${started}` : ''}
+                    {started && book.data.progress ? ' · ' : ''}
+                    {book.data.progress ?? ''}
+                  </span>
+                )}
               </a>
             </li>
           );

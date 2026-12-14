@@ -29,6 +29,10 @@ const entries = await Promise.all(
       dateLabel = 'Concluído';
     }
 
+    if (book.data.progress) {
+      dateLabel = `${dateLabel} · ${book.data.progress}`;
+    }
+
     return { book, Content, hasBody, dateLabel };
   })
 );

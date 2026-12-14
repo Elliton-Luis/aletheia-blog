@@ -43,6 +43,7 @@ const books = defineCollection({
     status: z.enum(['lendo', 'lido']).default('lendo'),
     startedAt: z.coerce.date().optional(),
     finishedAt: z.coerce.date().optional(),
+    progress: z.string().optional(),
     cover: z.string().optional(),
     note: z.string().optional(),
   }),
