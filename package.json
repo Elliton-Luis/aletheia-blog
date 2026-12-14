@@ -13,6 +13,7 @@
     "commit:ensaios": "bash scripts/commit-ensaios.sh",
     "criar:ensaio": "bash scripts/criar-ensaio.sh",
     "criar:livro": "bash scripts/criar-livro.sh",
+    "criar:citacao": "bash scripts/criar-citacao.sh",
     "sync": "bash scripts/sync.sh"
   },
   "dependencies": {

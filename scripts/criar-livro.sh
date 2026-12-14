@@ -48,6 +48,7 @@ title: "$title"
 author: "Autor do livro"
 status: lendo
 startedAt: $today
+# cover: "https://..."
 ---
 
 O que achei, o que mais me marcou, trechos e opiniões soltas sobre a leitura.

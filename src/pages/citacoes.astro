@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatBookDate } from '../utils/books';
+
+const rawQuotes = await getCollection('quotes');
+const quotes = [...rawQuotes].sort((a, b) => {
+  const ta = a.data.date ? a.data.date.valueOf() : 0;
+  const tb = b.data.date ? b.data.date.valueOf() : 0;
+  return tb - ta;
+});
+
+const entries = await Promise.all(
+  quotes.map(async (entry) => {
+    const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
+    const { Content } = hasBody ? await render(entry) : { Content: null };
+    return {
+      entry,
+      hasBody,
+      Content,
+      formattedDate: formatBookDate(entry.data.date),
+    };
+  })
+);
+---
+
+<BaseLayout title="Citações" description="Frases, trechos e ideias que me marcaram pelo caminho.">
+  <header class="page-heading archive-heading">
+    <p class="eyebrow">Caderno de citações</p>
+    <h1>Citações</h1>
+    <p>Frases, trechos e ideias que valem guardar — e o que pensei sobre elas.</p>
+  </header>
+
+  <section class="quotes-section" aria-label="Lista de citações">
+    {entries.length > 0 ? (
+      <ol class="quote-list">
+        {entries.map(({ entry, hasBody, Content, formattedDate }) => (
+          <li class="quote-row" id={entry.id}>
+            <blockquote class="quote-text">
+              <p>{entry.data.quote}</p>
+            </blockquote>
+            <p class="quote-attribution">
+              <span class="quote-author">{entry.data.author}</span>
+              {entry.data.source && <span class="quote-source"> — {entry.data.source}</span>}
+              {formattedDate && <span class="quote-date"> · {formattedDate}</span>}
+            </p>
+            {hasBody && Content && (
+              <div class="quote-comment prose">
+                <Content />
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="empty-note">Ainda não há citações registradas por aqui.</p>
+    )}
+  </section>
+</BaseLayout>

@@ -4,6 +4,7 @@ author: "Marco Aurélio"
 status: lendo # use "lendo" ou "lido"
 startedAt: 2026-12-13
 # finishedAt: 2026-12-30 # opcional, para livros com status: lido
+# cover: "https://..." # opcional, URL ou caminho em /covers/... (sem capa, exibe capa tipográfica)
 # note: "Uma frase curta ou impressão geral (opcional)."
 ---
 

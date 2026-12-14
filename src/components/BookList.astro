@@ -38,17 +38,34 @@ const entries = await Promise.all(
   <ol class="book-list">
     {entries.map(({ book, Content, hasBody, dateLabel }) => (
       <li class:list={['book-row', `book-status-${book.data.status}`]} id={book.id}>
-        <div class="book-header">
-          <p class="book-meta">{dateLabel}</p>
-          <h3>{book.data.title}</h3>
-          <p class="book-author">{book.data.author}</p>
+        <div class="book-cover-slot">
+          {book.data.cover ? (
+            <img
+              class="book-cover-img"
+              src={book.data.cover}
+              alt={`Capa do livro ${book.data.title}`}
+              loading="lazy"
+            />
+          ) : (
+            <div class="book-cover-fallback" aria-hidden="true">
+              <span class="book-cover-title">{book.data.title}</span>
+              <span class="book-cover-author">{book.data.author}</span>
+            </div>
+          )}
         </div>
-        {book.data.note && <p class="book-note">{book.data.note}</p>}
-        {hasBody && Content && (
-          <div class="book-thoughts prose">
-            <Content />
+        <div class="book-content">
+          <div class="book-header">
+            <p class="book-meta">{dateLabel}</p>
+            <h3>{book.data.title}</h3>
+            <p class="book-author">{book.data.author}</p>
           </div>
-        )}
+          {book.data.note && <p class="book-note">{book.data.note}</p>}
+          {hasBody && Content && (
+            <div class="book-thoughts prose">
+              <Content />
+            </div>
+          )}
+        </div>
       </li>
     ))}
   </ol>

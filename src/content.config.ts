@@ -43,8 +43,23 @@ const books = defineCollection({
     status: z.enum(['lendo', 'lido']).default('lendo'),
     startedAt: z.coerce.date().optional(),
     finishedAt: z.coerce.date().optional(),
+    cover: z.string().optional(),
     note: z.string().optional(),
   }),
 });
 
-export const collections = { articles, books };
+const quotes = defineCollection({
+  loader: glob({
+    base: './src/content/quotes',
+    pattern: ['**/*.md', '!**/example.md'],
+    generateId: ({ entry }) => entry.replace(/\.md$/, '').replace(/^\d+\./, ''),
+  }),
+  schema: z.object({
+    quote: z.string(),
+    author: z.string(),
+    source: z.string().optional(),
+    date: z.coerce.date().optional(),
+  }),
+});
+
+export const collections = { articles, books, quotes };
