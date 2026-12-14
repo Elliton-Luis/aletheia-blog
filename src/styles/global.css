@@ -59,7 +59,7 @@ nav a:hover, .footer-inner a:hover { color: var(--ink); }
 .icon-link { display: inline-flex; align-items: center; gap: .38rem; }
 .interface-icon { width: 1.1em; height: 1.1em; flex: none; fill: transparent; transition: fill .18s ease, transform .18s ease, stroke-width .18s ease; }
 .icon-link:hover .interface-icon, .icon-link:focus-visible .interface-icon { fill: currentColor; stroke-width: 1.9; transform: translateY(-1px); }
-.theme-toggle { padding: 0; border: 0; color: var(--muted); background: transparent; font: inherit; cursor: pointer; }
+.theme-toggle { padding: 0; border: 0; color: var(--muted); background: transparent; font: inherit; font-size: .9rem; cursor: pointer; }
 .theme-toggle:hover { color: var(--ink); }
 .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .theme-icon-sun { display: none; }
@@ -307,7 +307,7 @@ h1 em { color: var(--muted); font-weight: 400; }
   .wordmark { font-size: 1.35rem; }
   .brand-mark { width: 1.6rem; height: 1.6rem; }
   nav { flex-wrap: wrap; justify-content: center; gap: .4rem .75rem; }
-  nav a, nav .theme-toggle { font-size: .76rem; }
+  nav a, nav .theme-toggle, nav .nav-dropdown summary { font-size: .76rem; }
   .page-shell { width: min(100% - 2rem, 56rem); }
   .page-shell-wide { width: min(100% - 2rem, 72rem); }
   .section-heading { align-items: start; }
