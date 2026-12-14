@@ -48,6 +48,8 @@ title: "$title"
 author: "Autor do livro"
 status: lendo
 startedAt: $today
+# currentPage: 0
+# totalPages: 200
 # cover: "https://..."
 ---
 

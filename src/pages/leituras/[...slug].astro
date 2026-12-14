@@ -1,0 +1,120 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleList from '../../components/ArticleList.astro';
+import Icon from '../../components/Icon.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { newestFirst } from '../../utils/articles';
+import { formatBookDate, getBookProgress, type Book } from '../../utils/books';
+
+export async function getStaticPaths() {
+  const books = await getCollection('books');
+  return books.map((book) => ({
+    params: { slug: book.id },
+    props: { book },
+  }));
+}
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const hasBody = Boolean(book.body && book.body.trim().length > 0);
+const { Content } = hasBody ? await render(book) : { Content: null };
+
+const progress = getBookProgress(book);
+const started = formatBookDate(book.data.startedAt);
+const finished = formatBookDate(book.data.finishedAt);
+const statusLabel = book.data.status === 'lendo' ? 'Lendo' : 'Lido';
+
+let dateLabel = '';
+if (book.data.status === 'lendo') {
+  dateLabel = started ? `Lendo desde ${started}` : 'Em leitura';
+} else if (started && finished) {
+  dateLabel = `${started} — ${finished}`;
+} else if (finished) {
+  dateLabel = `Concluído em ${finished}`;
+} else if (started) {
+  dateLabel = `Iniciado em ${started}`;
+} else {
+  dateLabel = 'Leitura concluída';
+}
+
+const relatedArticles = newestFirst(
+  (await getCollection('articles')).filter((article) => article.data.book === book.id)
+);
+---
+
+<BaseLayout title={book.data.title} description={`${book.data.title} — ${book.data.author}`}>
+  <article class="book-detail">
+    <a class="back-link icon-link" href="/leituras/"><Icon name="arrow-left" />Todas as leituras</a>
+
+    <header class="book-detail-header">
+      <div class="book-detail-cover">
+        {book.data.cover ? (
+          <img
+            class="book-cover-img"
+            src={book.data.cover}
+            alt={`Capa do livro ${book.data.title}`}
+          />
+        ) : (
+          <div class="book-cover-fallback" aria-hidden="true">
+            <span class="book-cover-title">{book.data.title}</span>
+            <span class="book-cover-author">{book.data.author}</span>
+          </div>
+        )}
+      </div>
+
+      <div class="book-detail-info">
+        <div class="book-detail-meta-row">
+          <span class:list={['book-status-badge', `badge-${book.data.status}`]}>{statusLabel}</span>
+          <span class="book-detail-date">{dateLabel}</span>
+        </div>
+        <h1>{book.data.title}</h1>
+        <p class="book-detail-author">{book.data.author}</p>
+
+        {(progress.pagesLabel || progress.percentLabel) && (
+          <div class="book-progress-block book-detail-progress">
+            <div class="book-progress-meta">
+              <span>{progress.pagesLabel ?? 'Progresso'}</span>
+              {progress.percentLabel && <span>{progress.percentLabel}</span>}
+            </div>
+            {typeof progress.percent === 'number' && (
+              <div class="book-progress-bar" aria-hidden="true">
+                <span class="book-progress-fill" style={`width: ${progress.percent}%`}></span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {book.data.note && <p class="book-detail-note">{book.data.note}</p>}
+      </div>
+    </header>
+
+    <section class="book-detail-section" aria-labelledby="anotacoes-livro">
+      <p class="eyebrow" id="anotacoes-livro">Bloco de notas</p>
+      {hasBody && Content ? (
+        <div class="prose book-detail-prose">
+          <Content />
+        </div>
+      ) : (
+        <p class="empty-note">Ainda não há anotações mais longas registradas para este livro.</p>
+      )}
+    </section>
+
+    <section class="book-detail-section" aria-labelledby="posts-livro">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Ensaios relacionados</p>
+          <h2 id="posts-livro">Posts sobre o livro</h2>
+        </div>
+        <span class="books-count">{relatedArticles.length} {relatedArticles.length === 1 ? 'post' : 'posts'}</span>
+      </div>
+      {relatedArticles.length > 0 ? (
+        <ArticleList articles={relatedArticles} showMonthHeadings={false} />
+      ) : (
+        <p class="empty-note">Nenhum ensaio publicado sobre este livro ainda.</p>
+      )}
+    </section>
+  </article>
+</BaseLayout>

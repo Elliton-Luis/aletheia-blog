@@ -1,77 +1,76 @@
 ---
-import { render } from 'astro:content';
-import { formatBookDate, type Book } from '../utils/books';
+import { bookPath, getBookProgress, type Book } from '../utils/books';
+import Icon from './Icon.astro';
 
 interface Props {
   books: Book[];
   emptyMessage: string;
+  postCounts?: Record<string, number>;
 }
 
-const { books, emptyMessage } = Astro.props;
-
-const entries = await Promise.all(
-  books.map(async (book) => {
-    const hasBody = Boolean(book.body && book.body.trim().length > 0);
-    const { Content } = hasBody ? await render(book) : { Content: null };
-    const started = formatBookDate(book.data.startedAt);
-    const finished = formatBookDate(book.data.finishedAt);
-
-    let dateLabel = '';
-    if (book.data.status === 'lendo') {
-      dateLabel = started ? `Lendo desde ${started}` : 'Lendo agora';
-    } else if (finished && started) {
-      dateLabel = `${started} — ${finished}`;
-    } else if (finished) {
-      dateLabel = `Concluído em ${finished}`;
-    } else if (started) {
-      dateLabel = `Iniciado em ${started}`;
-    } else {
-      dateLabel = 'Concluído';
-    }
-
-    if (book.data.progress) {
-      dateLabel = `${dateLabel} · ${book.data.progress}`;
-    }
-
-    return { book, Content, hasBody, dateLabel };
-  })
-);
+const { books, emptyMessage, postCounts = {} } = Astro.props;
 ---
 
-{entries.length > 0 ? (
-  <ol class="book-list">
-    {entries.map(({ book, Content, hasBody, dateLabel }) => (
-      <li class:list={['book-row', `book-status-${book.data.status}`]} id={book.id}>
-        <div class="book-cover-slot">
-          {book.data.cover ? (
-            <img
-              class="book-cover-img"
-              src={book.data.cover}
-              alt={`Capa do livro ${book.data.title}`}
-              loading="lazy"
-            />
-          ) : (
-            <div class="book-cover-fallback" aria-hidden="true">
-              <span class="book-cover-title">{book.data.title}</span>
-              <span class="book-cover-author">{book.data.author}</span>
+{books.length > 0 ? (
+  <ol class="book-grid">
+    {books.map((book) => {
+      const progress = getBookProgress(book);
+      const count = postCounts[book.id] ?? 0;
+      const statusLabel = book.data.status === 'lendo' ? 'Lendo' : 'Lido';
+
+      return (
+        <li class:list={['book-card', `book-status-${book.data.status}`]} id={book.id}>
+          <a class="book-card-link" href={bookPath(book)}>
+            <div class="book-cover-slot">
+              {book.data.cover ? (
+                <img
+                  class="book-cover-img"
+                  src={book.data.cover}
+                  alt={`Capa do livro ${book.data.title}`}
+                  loading="lazy"
+                />
+              ) : (
+                <div class="book-cover-fallback" aria-hidden="true">
+                  <span class="book-cover-title">{book.data.title}</span>
+                  <span class="book-cover-author">{book.data.author}</span>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <div class="book-content">
-          <div class="book-header">
-            <p class="book-meta">{dateLabel}</p>
-            <h3>{book.data.title}</h3>
-            <p class="book-author">{book.data.author}</p>
-          </div>
-          {book.data.note && <p class="book-note">{book.data.note}</p>}
-          {hasBody && Content && (
-            <div class="book-thoughts prose">
-              <Content />
+
+            <div class="book-card-body">
+              <div class="book-card-top">
+                <span class:list={['book-status-badge', `badge-${book.data.status}`]}>{statusLabel}</span>
+                <h3>{book.data.title}</h3>
+                <p class="book-author">{book.data.author}</p>
+              </div>
+
+              {(progress.pagesLabel || progress.percentLabel) && (
+                <div class="book-progress-block">
+                  <div class="book-progress-meta">
+                    <span>{progress.pagesLabel ?? 'Progresso'}</span>
+                    {progress.percentLabel && <span>{progress.percentLabel}</span>}
+                  </div>
+                  {typeof progress.percent === 'number' && (
+                    <div class="book-progress-bar" aria-hidden="true">
+                      <span class="book-progress-fill" style={`width: ${progress.percent}%`}></span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {book.data.note && <p class="book-card-note">{book.data.note}</p>}
+
+              <div class="book-card-footer">
+                <span class="book-posts-count icon-link">
+                  <span>{count} {count === 1 ? 'post' : 'posts'} sobre o livro</span>
+                  <Icon name="arrow-right" />
+                </span>
+              </div>
             </div>
-          )}
-        </div>
-      </li>
-    ))}
+          </a>
+        </li>
+      );
+    })}
   </ol>
 ) : (
   <p class="empty-note">{emptyMessage}</p>

@@ -5,8 +5,20 @@ import BookList from '../components/BookList.astro';
 import Icon from '../components/Icon.astro';
 import { splitBooksByStatus } from '../utils/books';
 
-const allBooks = await getCollection('books');
+const [allBooks, allArticles] = await Promise.all([
+  getCollection('books'),
+  getCollection('articles'),
+]);
+
 const { reading, read } = splitBooksByStatus(allBooks);
+
+const postCounts: Record<string, number> = {};
+for (const article of allArticles) {
+  const bookId = article.data.book;
+  if (bookId) {
+    postCounts[bookId] = (postCounts[bookId] ?? 0) + 1;
+  }
+}
 ---
 
 <BaseLayout title="Leituras" description="Livros que estou lendo, os que já li e pensamentos soltos sobre o que fica.">
@@ -24,7 +36,7 @@ const { reading, read } = splitBooksByStatus(allBooks);
       </div>
       <span class="books-count">{reading.length} {reading.length === 1 ? 'livro' : 'livros'}</span>
     </div>
-    <BookList books={reading} emptyMessage="Nenhum livro em leitura no momento." />
+    <BookList books={reading} postCounts={postCounts} emptyMessage="Nenhum livro em leitura no momento." />
   </section>
 
   <section class="books-section" aria-labelledby="ja-li">
@@ -35,6 +47,6 @@ const { reading, read } = splitBooksByStatus(allBooks);
       </div>
       <span class="books-count">{read.length} {read.length === 1 ? 'livro' : 'livros'}</span>
     </div>
-    <BookList books={read} emptyMessage="Ainda não há livros concluídos registrados por aqui." />
+    <BookList books={read} postCounts={postCounts} emptyMessage="Ainda não há livros concluídos registrados por aqui." />
   </section>
 </BaseLayout>

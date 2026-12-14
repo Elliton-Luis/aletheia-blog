@@ -4,7 +4,7 @@ import ArticleList from '../components/ArticleList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { newestFirst, pinnedArticles } from '../utils/articles';
-import { formatBookDate, splitBooksByStatus } from '../utils/books';
+import { bookPath, formatBookDate, getBookProgress, splitBooksByStatus } from '../utils/books';
 
 const articles = newestFirst(await getCollection('articles'));
 const pinned = pinnedArticles(articles);
@@ -35,19 +35,21 @@ const { reading } = splitBooksByStatus(await getCollection('books'));
       <ul class="home-reading-list">
         {reading.map((book) => {
           const started = formatBookDate(book.data.startedAt);
+          const progress = getBookProgress(book);
+          const metaParts = [
+            progress.pagesLabel,
+            progress.percentLabel,
+            started ? `desde ${started}` : null,
+          ].filter(Boolean);
           return (
             <li class="home-reading-item">
-              <a href={`/leituras/#${book.id}`}>
+              <a href={bookPath(book)}>
                 <div class="home-reading-main">
                   <h3>{book.data.title}</h3>
                   <span class="home-reading-author">{book.data.author}</span>
                 </div>
-                {(started || book.data.progress) && (
-                  <span class="home-reading-date">
-                    {started ? `desde ${started}` : ''}
-                    {started && book.data.progress ? ' · ' : ''}
-                    {book.data.progress ?? ''}
-                  </span>
+                {metaParts.length > 0 && (
+                  <span class="home-reading-date">{metaParts.join(' · ')}</span>
                 )}
               </a>
             </li>

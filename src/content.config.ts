@@ -19,6 +19,7 @@ const articles = defineCollection({
     gravitas: z.enum(['levis', 'modicus', 'gravis']).optional(),
     aphorismus: z.string().optional(),
     resumo: z.string().optional(),
+    book: z.string().optional(),
     scholia: z
       .array(
         z.object({
@@ -43,6 +44,8 @@ const books = defineCollection({
     status: z.enum(['lendo', 'lido']).default('lendo'),
     startedAt: z.coerce.date().optional(),
     finishedAt: z.coerce.date().optional(),
+    currentPage: z.number().int().nonnegative().optional(),
+    totalPages: z.number().int().positive().optional(),
     progress: z.string().optional(),
     cover: z.string().optional(),
     note: z.string().optional(),
